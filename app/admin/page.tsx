@@ -3,6 +3,8 @@ import { Dance, DanceEditRequest, SectionChant } from "@/lib/types";
 import { sectionLabel } from "@/lib/utils";
 import Link from "next/link";
 import AdminLoginForm from "@/components/AdminLoginForm";
+import AdminGroupAlbums from "@/components/AdminGroupAlbums";
+import { getPendingGroupAlbums } from "@/lib/group-album-store";
 import { approveSectionChant, rejectSectionChant, restoreHiddenDance } from "./actions";
 import { ShieldCheck, Clock, Eye, EyeOff, Music, PencilLine, MessageSquareText, Trash2 } from "lucide-react";
 import type { Metadata } from "next";
@@ -30,12 +32,13 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   const activeTab = params?.tab === "hidden" ? "hidden" : "pending";
 
   const { dances, editRequests, sectionChants, hiddenDances: hidden } = await getAdminOverviewData();
+  const pendingGroups = await getPendingGroupAlbums();
 
   const danceIdsForRequests = [...new Set(editRequests.map((r) => r.dance_id))];
   const requestDances = await getDancesByIds(danceIdsForRequests);
 
   const requestDanceMap = new Map(requestDances.map((dance) => [dance.id, dance]));
-  const hasPendingItems = dances.length > 0 || editRequests.length > 0 || sectionChants.length > 0;
+  const hasPendingItems = dances.length > 0 || editRequests.length > 0 || sectionChants.length > 0 || pendingGroups.albums.length > 0 || pendingGroups.edits.length > 0;
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
@@ -69,6 +72,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         </Link>
       </div>
 
+      {activeTab === "pending" && <AdminGroupAlbums pending={pendingGroups} />}
       {activeTab === "hidden" ? (
         hidden.length > 0 ? (
           <div className="space-y-3">

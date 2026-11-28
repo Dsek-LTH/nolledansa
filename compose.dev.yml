@@ -1,0 +1,19 @@
+# Use together with compose.local.yml. Reuses the local app image and reloads source changes.
+services:
+  app:
+    command: ["/bin/sh", "-ec", "if [ ! -d node_modules/@tailwindcss/postcss ]; then npm ci --include=dev --no-audit --no-fund; fi; node scripts/init-local-storage.cjs; npm run dev -- --hostname 0.0.0.0 --webpack"]
+    environment:
+      NODE_ENV: development
+      WATCHPACK_POLLING: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ./app:/opt/app-root/src/app:ro
+      - ./components:/opt/app-root/src/components:ro
+      - ./lib:/opt/app-root/src/lib:ro
+      - ./public:/opt/app-root/src/public:ro
+      - ./tests:/opt/app-root/src/tests:ro
+      - ./db:/opt/app-root/src/db:ro
+      - dev-dependencies:/opt/app-root/src/node_modules
+
+volumes:
+  dev-dependencies:

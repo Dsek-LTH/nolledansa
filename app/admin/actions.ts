@@ -1,13 +1,25 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { resolveGroupAlbum } from "@/lib/group-album-store";
 import { isAdmin } from "@/lib/auth-helpers";
+
 import {
   resolveEditRequest,
   restoreHiddenDanceRecord,
   updateDanceStatus,
   updateSectionChantStatus,
 } from "@/lib/store";
+
+export async function reviewGroupAlbum(id: string, edit: boolean, approve: boolean) {
+  if (!(await isAdmin())) throw new Error("Obehörig");
+  await resolveGroupAlbum(id, edit, approve);
+  revalidatePath("/pepp");
+  revalidatePath("/phos");
+  revalidatePath("/admin");
+  redirect("/admin");
+}
 
 export async function approveDance(danceId: string) {
   if (!(await isAdmin())) {

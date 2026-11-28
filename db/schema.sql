@@ -1,5 +1,30 @@
 create extension if not exists pgcrypto;
 
+create table if not exists group_albums (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  kind text not null check (kind in ('pepp', 'phos')),
+  section text not null check (section in ('A','D','E','F','I','ING','K','M','V','W')),
+  year text not null check (year ~ '^[0-9]{4}$'),
+  name text not null check (length(trim(name)) between 1 and 120),
+  reception_name text not null check (length(trim(reception_name)) between 1 and 120),
+  photos text[] not null check (cardinality(photos) between 1 and 15),
+  status text not null default 'pending' check (status in ('pending','approved','rejected'))
+);
+create index if not exists idx_group_albums_kind_status on group_albums(kind, status, section, year desc);
+
+create table if not exists group_album_edits (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  album_id uuid not null references group_albums(id) on delete cascade,
+  section text not null check (section in ('A','D','E','F','I','ING','K','M','V','W')),
+  year text not null check (year ~ '^[0-9]{4}$'),
+  name text not null check (length(trim(name)) between 1 and 120),
+  reception_name text not null check (length(trim(reception_name)) between 1 and 120),
+  photos text[] not null check (cardinality(photos) between 1 and 15),
+  status text not null default 'pending' check (status in ('pending','approved','rejected'))
+);
+
 create table if not exists dances (
   id uuid primary key,
   created_at timestamptz not null default now(),

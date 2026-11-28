@@ -1,17 +1,16 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export default function SiteFooter() {
   return (
     <footer className="border-t border-gray-200 bg-white">
       <div className="max-w-5xl mx-auto px-4 py-5 text-sm text-gray-500">
-        Har du problem? Kontakta Vincent Lindell på Messenger eller via mail{" "}
-        <a
-          href="mailto:vincentlindell1@gmail.com"
+        <Link
+          href="/om-vincent"
           className="font-medium text-brand-700 hover:underline"
         >
-          vincentlindell1@gmail.com
-        </a>
-        .
+          Skapad av Vincent Lindell
+        </Link>
       </div>
 
       <div className="relative overflow-hidden">

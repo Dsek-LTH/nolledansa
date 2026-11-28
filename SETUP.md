@@ -123,5 +123,41 @@ H.264/AAC och range-anrop och jämför SHA-256 för filer som ska behållas ofö
 Testernas lagrade videoobjekt raderas efter kontrollen.
 
 ## 7. Admin
+
+### Pepp och Phøs
+
+För lokal utveckling med automatisk omladdning används även `compose.dev.yml`:
+
+```powershell
+docker compose -f compose.local.yml -f compose.dev.yml up -d --no-build
+docker compose -f compose.local.yml -f compose.dev.yml logs -f app
+```
+
+Detta återanvänder den byggda appimagen från lokal snabbstart, installerar
+utvecklingspaketen i en separat Docker-volym första gången och monterar källkoden
+skrivskyddat. Öppna `http://localhost:3000/pepp` eller `http://localhost:3000/phos`.
+Kör integrationstestet i detta utvecklingsläge:
+
+```powershell
+docker compose -f compose.local.yml -f compose.dev.yml exec -T app node tests/group-albums.integration.cjs
+```
+
+Flikarna `/pepp` och `/phos` använder samma sektionsfärger som danserna.
+Nya grupper och ändringsförslag granskas i adminpanelen innan de publiceras.
+Varje grupp har 1–15 bilder i JPG-, PNG- eller WebP-format, högst 10 MB per bild.
+Vid ändringar kan befintliga bilder behållas eller tas bort och nya läggas till.
+
+På en befintlig installation behöver `db/schema.sql` köras igen för att lägga till
+tabellerna `group_albums` och `group_album_edits`. Befintliga tabeller och data bevaras.
+I den lokala Docker-miljön kan detta göras från PowerShell med:
+
+```powershell
+Get-Content db/schema.sql -Raw | docker compose -f compose.local.yml exec -T db psql -U nolledansa -d nolledansa -v ON_ERROR_STOP=1
+docker compose -f compose.local.yml up -d --build
+```
+
+Integrationstestet använder enbart den lokala testdatabasen och rensar sina grupper
+och bildobjekt efteråt. Authentik behöver fortfarande konfigureras för att prova
+admininloggning i webbläsaren.
 Admin-login sker via Authentik på `/admin`.
 Behörighet styrs helt via Authentik-policy för applikationen.

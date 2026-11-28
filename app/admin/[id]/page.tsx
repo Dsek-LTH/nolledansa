@@ -76,7 +76,6 @@ export default async function AdminDancePage({ params }: PageProps) {
           {dance.spotify_url && (
             <a
               href={dance.spotify_url}
-              target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1 text-xs text-green-600 hover:text-green-800 underline"
             >

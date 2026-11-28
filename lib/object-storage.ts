@@ -5,11 +5,16 @@ import { Upload } from "@aws-sdk/lib-storage";
 
 import {
   GetObjectCommand,
+  DeleteObjectCommand,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
 
 type UploadKind = "video" | "thumbnail";
+
+export async function deleteObject(key: string) {
+  await getS3Client().send(new DeleteObjectCommand({ Bucket: getBucketName(), Key: key }));
+}
 
 function requireEnv(name: string) {
   const value = process.env[name]?.trim();

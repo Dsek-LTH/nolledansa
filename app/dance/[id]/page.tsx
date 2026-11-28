@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Dance, DanceSegment } from "@/lib/types";
-import { sectionLabel, sectionLabelWithOrganization } from "@/lib/utils";
+import { getSectionTheme, sectionLabel, sectionLabelWithOrganization } from "@/lib/utils";
 import DanceClient from "@/components/DanceClient";
 import { ExternalLink, Music } from "lucide-react";
 import type { Metadata } from "next";
@@ -26,6 +26,7 @@ export default async function DancePage({ params }: PageProps) {
   ]);
 
   if (!dance) notFound();
+  const sectionTheme = getSectionTheme(dance.section);
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
@@ -33,7 +34,18 @@ export default async function DancePage({ params }: PageProps) {
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="bg-brand-100 text-brand-700 text-sm font-bold px-2.5 py-1 rounded-md">
+            <span
+              className="border text-sm font-semibold px-2.5 py-1 rounded-md"
+              style={{
+                backgroundColor: sectionTheme.tint,
+                color: ["E", "K"].includes(sectionTheme.normalized)
+                  ? "var(--foreground)"
+                  : `color-mix(in srgb, ${sectionTheme.accent} 45%, var(--foreground))`,
+                borderColor: sectionTheme.normalized === "E"
+                  ? "color-mix(in srgb, var(--foreground) 25%, transparent)"
+                  : `${sectionTheme.accent}66`,
+              }}
+            >
               {sectionLabelWithOrganization(dance.section, dance.year, dance.organization)}
             </span>
           </div>
@@ -51,8 +63,6 @@ export default async function DancePage({ params }: PageProps) {
         {dance.spotify_url && (
           <a
             href={dance.spotify_url}
-            target="_blank"
-            rel="noopener noreferrer"
             className="shrink-0 flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white text-sm font-medium px-4 py-2 rounded-full transition-colors"
           >
             {/* Spotify icon (simplified) */}
