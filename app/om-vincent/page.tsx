@@ -29,7 +29,7 @@ export default function AboutVincentPage() {
           </header>
 
           <div className="rounded-xl border border-brand-200 bg-brand-50 px-5 py-4">
-            <p className="text-sm font-medium text-gray-600">Øverpappare 2026</p>
+            <p className="text-sm font-medium text-gray-600">Øverpeppare 2026</p>
             <p className="mt-1 text-lg font-semibold text-gray-900">Show De La Pepp</p>
           </div>
 

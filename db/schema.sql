@@ -7,7 +7,7 @@ create table if not exists group_albums (
   section text not null check (section in ('A','D','E','F','I','ING','K','M','V','W')),
   year text not null check (year ~ '^[0-9]{4}$'),
   name text not null check (length(trim(name)) between 1 and 120),
-  reception_name text not null check (length(trim(reception_name)) between 1 and 120),
+  reception_name text not null check (length(trim(reception_name)) between 0 and 120),
   photos text[] not null check (cardinality(photos) between 1 and 15),
   status text not null default 'pending' check (status in ('pending','approved','rejected'))
 );
@@ -20,7 +20,7 @@ create table if not exists group_album_edits (
   section text not null check (section in ('A','D','E','F','I','ING','K','M','V','W')),
   year text not null check (year ~ '^[0-9]{4}$'),
   name text not null check (length(trim(name)) between 1 and 120),
-  reception_name text not null check (length(trim(reception_name)) between 1 and 120),
+  reception_name text not null check (length(trim(reception_name)) between 0 and 120),
   photos text[] not null check (cardinality(photos) between 1 and 15),
   status text not null default 'pending' check (status in ('pending','approved','rejected'))
 );
@@ -121,3 +121,9 @@ create table if not exists section_chants (
 
 create index if not exists idx_section_chants_status_section_name
   on section_chants(status, section, name);
+
+-- Allow omitted reception names in both new albums and change proposals.
+alter table group_albums drop constraint if exists group_albums_reception_name_check;
+alter table group_albums add constraint group_albums_reception_name_check check (length(trim(reception_name)) between 0 and 120);
+alter table group_album_edits drop constraint if exists group_album_edits_reception_name_check;
+alter table group_album_edits add constraint group_album_edits_reception_name_check check (length(trim(reception_name)) between 0 and 120);
